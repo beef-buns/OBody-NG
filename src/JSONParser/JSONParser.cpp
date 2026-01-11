@@ -965,6 +965,10 @@ namespace Parser {
     }
 
     bool Config::IsOutfitBlacklisted(const RE::TESObjectARMO& a_outfit) const {
+        if (a_outfit.HasKeywordString("OBodyRefitBlacklisted")) {
+            return true;
+        }
+
         return IsStringInJsonConfigKey(a_outfit.GetName(), "blacklistedOutfitsFromORefit") ||
                IsOutfitInBlacklistedOutfitCategorySet(a_outfit.GetFormID()) ||
                IsStringInJsonConfigKey(GetNthFormLocationName(a_outfit.As<RE::TESForm>(), 0),
@@ -973,10 +977,16 @@ namespace Parser {
 
     bool Config::IsAnyForceRefitItemEquipped(RE::Actor* a_actor, const bool a_removingArmor,
                                              const RE::TESForm* a_equippedArmor) const {
+        // NOTE: Armature forms pass the form-type check below but are not TESObjectARMO, so the cast can be null
+        const auto hasForceRefitKeyword = [](const RE::TESForm* a_form) {
+            const auto* const armor{a_form ? a_form->As<RE::TESObjectARMO>() : nullptr};
+            return armor && armor->HasKeywordString("OBodyForceRefit");
+        };
+
         // The inventory isn't updated yet when an armor is being equipped
         if (!a_removingArmor && a_equippedArmor &&
             (IsStringInJsonConfigKey(a_equippedArmor->GetName(), "outfitsForceRefit") ||
-             IsOutfitInForceRefitCategorySet(a_equippedArmor->GetFormID()))) {
+             IsOutfitInForceRefitCategorySet(a_equippedArmor->GetFormID()) || hasForceRefitKeyword(a_equippedArmor))) {
             logger::info("Outfit {} is in force refit list", a_equippedArmor->GetName());
 
             return true;
@@ -993,7 +1003,7 @@ namespace Parser {
             if (const RE::FormType itemFormType = bound_obj->GetFormType();
                 (itemFormType == RE::FormType::Armor || itemFormType == RE::FormType::Armature) &&
                     IsStringInJsonConfigKey(inventory_entry_data->GetDisplayName(), "outfitsForceRefit") ||
-                IsOutfitInForceRefitCategorySet(bound_obj->GetFormID())) {
+                IsOutfitInForceRefitCategorySet(bound_obj->GetFormID()) || hasForceRefitKeyword(bound_obj)) {
                 logger::info("Outfit {} is in force refit list", inventory_entry_data->GetDisplayName());
 
                 return true;
