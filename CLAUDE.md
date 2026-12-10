@@ -6,6 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 OBody-NG is an SKSE (Skyrim Script Extender) plugin for Skyrim Special Edition that dynamically applies BodySlide presets to NPCs at runtime. It integrates with RaceMenu's BodyMorph system (SKEE) to apply body morphs based on configurable preset distributions.
 
+## Fork and Branches
+
+This checkout is a fork. Check `git remote -v` and `git branch -vv` before pushing or rebasing.
+
+| Ref | Meaning |
+|-----|---------|
+| `origin` | The user's fork |
+| `upstream` | `Aietos/OBody-NG` |
+| `keyword-support-5.3.2` | The fork's keyword-support work rebased onto upstream 5.3.2; pushed |
+| `keyword-support` | Pre-rebase version of the same work; kept for reference |
+
+The custom build's `OBody.dll` is deployed in the `BeefRim - Overwrite` MO2 mod (`SKSE/Plugins/OBody.dll`) and shadows the DLL from the Nexus mod `OBody Next Generation`. After rebuilding with `xmake -y OBody`, copy the new DLL there or the old fork build keeps winning.
+
 ## Build System
 
 This project uses **xmake** as its primary build system. The build requires:
